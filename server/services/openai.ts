@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 
-const genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "AIzaSyBmQtWnSo4-1REd-b5Ql4B1Iy9IE9Mga88" });
+const genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export interface SpeechAnalysisResult {
   energy: number; // 1-9 scale
@@ -136,22 +136,107 @@ export async function analyzeWordIntegration(transcript: string, targetWord: str
 
 export async function generateGameFeedback(gameType: string, performance: any): Promise<string[]> {
   try {
+    if (!process.env.GEMINI_API_KEY) {
+      return getDefaultFeedback(gameType, performance);
+    }
+
+    const gameSpecificPrompt = getGameSpecificPrompt(gameType, performance);
+    
     const response = await genai.models.generateContent({
       model: "gemini-2.5-flash",
       config: {
-        systemInstruction: `You are an expert public speaking coach providing personalized feedback. Generate encouraging but constructive feedback based on the game performance. Focus on specific, actionable advice. Return JSON with a "feedback" array of strings.`,
+        systemInstruction: `You are an expert public speaking coach providing personalized feedback. Generate encouraging but constructive feedback based on the game performance. Focus on specific, actionable advice that helps build confidence and improve skills. Always be positive and motivating while providing concrete steps for improvement. Return JSON with a "feedback" array of strings.`,
         responseMimeType: "application/json",
       },
-      contents: `Game: ${gameType}
-          Performance data: ${JSON.stringify(performance)}
-          
-          Provide 3-5 specific feedback points focusing on strengths and areas for improvement.`
+      contents: gameSpecificPrompt
     });
 
     const result = JSON.parse(response.text || '{}');
-    return Array.isArray(result.feedback) ? result.feedback : ['Keep practicing to improve your speaking skills!'];
+    return Array.isArray(result.feedback) ? result.feedback : getDefaultFeedback(gameType, performance);
   } catch (error) {
     console.error('Feedback generation error:', error);
-    return ['Great effort! Continue practicing to build your speaking confidence.'];
+    return getDefaultFeedback(gameType, performance);
+  }
+}
+
+function getGameSpecificPrompt(gameType: string, performance: any): string {
+  switch (gameType) {
+    case 'Rapid Fire Analogies':
+      return `Game: ${gameType}
+Performance Analysis:
+- Response Rate: ${performance.responseRate || 0}%
+- Average Response Time: ${performance.averageResponseTime || 0}s
+- Energy Score: ${performance.energyScore || 0}/9
+- Confidence Score: ${performance.confidenceScore || 0}/1
+- Total Prompts: ${performance.totalPrompts || 0}
+- Completed Prompts: ${performance.completedPrompts || 0}
+
+Provide 3-4 specific feedback points focusing on quick thinking, analogy creation, and confidence building. Address response time, creativity, and areas for improvement.`;
+    
+    case 'The Conductor':
+      return `Game: ${gameType}
+Performance Analysis:
+- Energy Transitions: ${performance.energyTransitions || 0}
+- Successful Transitions: ${performance.successfulTransitions || 0}
+- Energy Range Used: ${performance.energyRange?.length || 0} levels
+- Average Response Time: ${performance.averageResponseTime || 0}s
+- Topic Maintenance: ${performance.topicMaintenance || 0}/1
+
+Provide 3-4 specific feedback points focusing on energy modulation, emotional control, and adaptability. Address transition smoothness and range of expression.`;
+    
+    case 'Triple Step':
+      return `Game: ${gameType}
+Performance Analysis:
+- Words Integrated: ${performance.wordsIntegrated || 0}/${performance.totalWords || 0}
+- Topic Coherence: ${performance.topicCoherence || 0}/1
+- Integration Quality: ${performance.integrationQuality || 0}/1
+- Average Integration Time: ${performance.averageIntegrationTime || 0}s
+
+Provide 3-4 specific feedback points focusing on word integration skills, topic coherence maintenance, and cognitive flexibility. Address integration smoothness and focus retention.`;
+    
+    default:
+      return `Game: ${gameType}
+Performance data: ${JSON.stringify(performance)}
+
+Provide 3-4 specific feedback points focusing on strengths and areas for improvement.`;
+  }
+}
+
+function getDefaultFeedback(gameType: string, performance: any): string[] {
+  switch (gameType) {
+    case 'Rapid Fire Analogies':
+      const responseRate = performance.responseRate || 0;
+      return [
+        responseRate >= 70 ? "Excellent response rate! Your quick thinking is impressive." : "Focus on trusting your first instinct - quick responses often lead to creative analogies.",
+        performance.averageResponseTime <= 3 ? "Great timing! You're hitting the sweet spot for response speed." : "Try to respond within 3 seconds - your brain's first connection is often the best.",
+        "Practice daily analogies to strengthen your creative thinking muscle.",
+        "Remember: there are no wrong analogies, only opportunities to explain your creative connections."
+      ];
+    
+    case 'The Conductor':
+      const transitions = performance.successfulTransitions || 0;
+      return [
+        transitions >= 5 ? "Outstanding energy control! You're mastering the art of vocal variety." : "Practice transitioning between calm and energetic speaking to expand your range.",
+        "Focus on breathing techniques to support energy changes without straining your voice.",
+        "Try recording yourself to hear how your energy shifts affect your message impact.",
+        "Great work building emotional flexibility - this skill transfers to all speaking situations."
+      ];
+    
+    case 'Triple Step':
+      const integrationRate = performance.totalWords > 0 ? (performance.wordsIntegrated / performance.totalWords * 100) : 0;
+      return [
+        integrationRate >= 60 ? "Impressive word integration! Your mental agility is developing well." : "Focus on staying calm when distraction words appear - trust your ability to weave them in naturally.",
+        "Practice storytelling to improve your skill at connecting unrelated concepts.",
+        performance.topicCoherence >= 0.7 ? "Excellent topic focus despite distractions!" : "Work on maintaining your main message thread while incorporating new elements.",
+        "This skill builds resilience for handling unexpected situations in real speaking scenarios."
+      ];
+    
+    default:
+      return [
+        "Great effort! Every practice session builds your speaking confidence.",
+        "Continue challenging yourself with different difficulty levels.",
+        "Focus on progress, not perfection - speaking skills develop over time.",
+        "Regular practice is the key to becoming a more confident and skilled speaker."
+      ];
   }
 }

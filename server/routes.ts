@@ -251,13 +251,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/analyze/game1', async (req, res) => {
     try {
       const { sessionId } = req.body;
+      const session = await storage.getGameSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ message: 'Session not found' });
+      }
+
       const responses = await storage.getSessionResponses(sessionId);
       const analysis = await speechAnalysisService.analyzeGame1Performance(responses);
       
       const score = gameEngine.calculateScore('rapid-fire', analysis);
       const feedback = await generateGameFeedback('Rapid Fire Analogies', analysis);
 
-      res.json({ ...analysis, score, feedback });
+      const result = { ...analysis, score, feedback };
+      
+      // Store the result
+      await storage.createGameResult({
+        sessionId,
+        gameType: 'rapid-fire',
+        score,
+        feedback: { points: feedback } as Record<string, any>, // Convert array to object
+        responseRate: analysis.responseRate,
+        averageResponseTime: analysis.averageResponseTime
+      });
+
+      res.json(result);
     } catch (error) {
       console.error('Game 1 analysis error:', error);
       res.status(500).json({ message: 'Failed to analyze game performance' });
@@ -267,13 +284,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/analyze/game2', async (req, res) => {
     try {
       const { sessionId, energyChanges } = req.body;
+      const session = await storage.getGameSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ message: 'Session not found' });
+      }
+
       const responses = await storage.getSessionResponses(sessionId);
       const analysis = await speechAnalysisService.analyzeGame2Performance(responses, energyChanges);
       
       const score = gameEngine.calculateScore('conductor', analysis);
       const feedback = await generateGameFeedback('The Conductor', analysis);
 
-      res.json({ ...analysis, score, feedback });
+      const result = { ...analysis, score, feedback };
+      
+      // Store the result
+      await storage.createGameResult({
+        sessionId,
+        gameType: 'conductor',
+        score,
+        feedback: { points: feedback } as Record<string, any>, // Convert array to object
+        energyVariationScore: analysis.energyRange?.length || 0,
+        averageResponseTime: analysis.averageResponseTime,
+        topicCoherenceScore: analysis.topicMaintenance
+      });
+
+      res.json(result);
     } catch (error) {
       console.error('Game 2 analysis error:', error);
       res.status(500).json({ message: 'Failed to analyze game performance' });
@@ -283,13 +318,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/analyze/game3', async (req, res) => {
     try {
       const { sessionId, transcript, topic } = req.body;
+      const session = await storage.getGameSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ message: 'Session not found' });
+      }
+
       const words = await storage.getSessionWords(sessionId);
       const analysis = await speechAnalysisService.analyzeGame3Performance(transcript, topic, words);
       
       const score = gameEngine.calculateScore('triple-step', analysis);
       const feedback = await generateGameFeedback('Triple Step', analysis);
 
-      res.json({ ...analysis, score, feedback });
+      const result = { ...analysis, score, feedback };
+      
+      // Store the result
+      await storage.createGameResult({
+        sessionId,
+        gameType: 'triple-step',
+        score,
+        feedback: { points: feedback } as Record<string, any>, // Convert array to object
+        wordsIntegrated: analysis.wordsIntegrated,
+        totalWords: analysis.totalWords,
+        topicCoherenceScore: analysis.topicCoherence,
+        averageResponseTime: analysis.averageIntegrationTime
+      });
+
+      res.json(result);
     } catch (error) {
       console.error('Game 3 analysis error:', error);
       res.status(500).json({ message: 'Failed to analyze game performance' });

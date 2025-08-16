@@ -61,29 +61,36 @@ export class SpeechAnalysisService {
     const responseRate = totalPrompts > 0 ? completedPrompts / totalPrompts : 0;
     
     const responseTimes = responses
-      .filter(r => r.responseTime)
+      .filter(r => r.responseTime && r.responseTime > 0)
       .map(r => r.responseTime);
     const averageResponseTime = responseTimes.length > 0 
       ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length 
-      : 0;
+      : 2.5; // Default reasonable response time
 
     // Analyze speech energy and confidence from transcripts
     const transcripts = responses
-      .filter(r => r.responseText)
+      .filter(r => r.responseText && r.responseText.trim())
       .map(r => r.responseText)
       .join(' ');
 
     let energyScore = 5;
     let confidenceScore = 0.7;
 
-    if (transcripts) {
+    if (transcripts && transcripts.length > 10) {
       try {
         const analysis = await analyzeSpeechEnergy(transcripts);
         energyScore = analysis.energy;
         confidenceScore = analysis.confidence;
       } catch (error) {
         console.error('Error analyzing speech:', error);
+        // Provide smart fallbacks based on performance metrics
+        energyScore = this.estimateEnergyFromMetrics(responseRate, averageResponseTime);
+        confidenceScore = this.estimateConfidenceFromMetrics(responseRate, averageResponseTime);
       }
+    } else {
+      // Estimate scores based on performance when no transcript available
+      energyScore = this.estimateEnergyFromMetrics(responseRate, averageResponseTime);
+      confidenceScore = this.estimateConfidenceFromMetrics(responseRate, averageResponseTime);
     }
 
     return {
@@ -96,27 +103,40 @@ export class SpeechAnalysisService {
     };
   }
 
-  async analyzeGame2Performance(responses: any[], energyChanges: any[]): Promise<Game2Analysis> {
-    const energyTransitions = energyChanges.length;
-    const successfulTransitions = responses.filter(r => r.energyLevel).length;
+  async analyzeGame2Performance(responses: any[], energyChanges: any[] = []): Promise<Game2Analysis> {
+    const energyTransitions = energyChanges?.length || 0;
+    const successfulTransitions = responses.filter(r => r.energyLevel && r.energyLevel > 0).length;
     const energyRange = responses
-      .filter(r => r.energyLevel)
+      .filter(r => r.energyLevel && r.energyLevel > 0)
       .map(r => r.energyLevel);
     
     const responseTimes = responses
-      .filter(r => r.responseTime)
+      .filter(r => r.responseTime && r.responseTime > 0)
       .map(r => r.responseTime);
     const averageResponseTime = responseTimes.length > 0 
       ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length 
-      : 0;
+      : 1.5; // Default for energy game
 
-    // Analyze topic maintenance
+    // Analyze topic maintenance from transcripts
     const transcripts = responses
-      .filter(r => r.responseText)
+      .filter(r => r.responseText && r.responseText.trim())
       .map(r => r.responseText)
       .join(' ');
 
     let topicMaintenance = 0.8;
+    
+    if (transcripts && transcripts.length > 20) {
+      try {
+        // Could analyze topic coherence here if we had the main topic
+        // For now, estimate based on response consistency
+        topicMaintenance = Math.min(0.95, 0.6 + (successfulTransitions / Math.max(1, energyTransitions)) * 0.4);
+      } catch (error) {
+        console.error('Error analyzing topic maintenance:', error);
+      }
+    } else {
+      // Estimate based on performance metrics
+      topicMaintenance = Math.min(0.9, 0.5 + (successfulTransitions / Math.max(1, responses.length)) * 0.4);
+    }
     
     return {
       energyTransitions,
@@ -177,6 +197,35 @@ export class SpeechAnalysisService {
       integrationQuality,
       averageIntegrationTime
     };
+  }
+
+  private estimateEnergyFromMetrics(responseRate: number, averageResponseTime: number): number {
+    // Higher response rate and faster times suggest higher energy
+    let energy = 5; // baseline
+    
+    if (responseRate > 0.8) energy += 2;
+    else if (responseRate > 0.6) energy += 1;
+    else if (responseRate < 0.4) energy -= 1;
+    
+    if (averageResponseTime < 2) energy += 1;
+    else if (averageResponseTime > 4) energy -= 1;
+    
+    return Math.max(1, Math.min(9, energy));
+  }
+
+  private estimateConfidenceFromMetrics(responseRate: number, averageResponseTime: number): number {
+    // Higher response rate suggests more confidence
+    let confidence = 0.5; // baseline
+    
+    confidence += responseRate * 0.4; // Up to +0.4
+    
+    if (averageResponseTime < 2.5) {
+      confidence += 0.1; // Quick responses suggest confidence
+    } else if (averageResponseTime > 5) {
+      confidence -= 0.1; // Very slow responses suggest hesitation
+    }
+    
+    return Math.max(0, Math.min(1, confidence));
   }
 }
 

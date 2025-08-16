@@ -121,14 +121,14 @@ export default function Game2Feedback() {
           </div>
 
           {/* AI Feedback */}
-          {result?.feedback && result.feedback.length > 0 && (
+          {result?.feedback && ((Array.isArray(result.feedback) && result.feedback.length > 0) || (result.feedback.points && result.feedback.points.length > 0)) && (
             <div className="mb-8">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">AI Coach Feedback</h3>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <div className="flex items-start">
                   <i className="fas fa-robot text-blue-600 mt-1 mr-3"></i>
                   <div>
-                    {result.feedback.map((feedback: string, index: number) => (
+                    {(Array.isArray(result.feedback) ? result.feedback : result.feedback.points || []).map((feedback: string, index: number) => (
                       <p key={index} className="text-blue-800 mb-2 last:mb-0">
                         {feedback}
                       </p>
