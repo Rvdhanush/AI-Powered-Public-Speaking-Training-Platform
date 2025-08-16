@@ -10,10 +10,14 @@ export function CountdownTimer({ duration, isActive, onComplete }: CountdownTime
   const [timeLeft, setTimeLeft] = useState(duration);
 
   useEffect(() => {
+    setTimeLeft(duration);
+  }, [duration]);
+
+  useEffect(() => {
     if (isActive) {
       setTimeLeft(duration);
     }
-  }, [isActive, duration]);
+  }, [isActive]);
 
   useEffect(() => {
     if (!isActive || timeLeft <= 0) return;
