@@ -99,7 +99,8 @@ export default function Game1Active() {
   }, [transcript, promptStartTime]);
 
   const startNewPrompt = () => {
-    if (currentPromptIndex >= (prompts?.length || 0)) {
+    const maxPrompts = session?.settings?.promptCount || 10;
+    if (currentPromptIndex >= maxPrompts || currentPromptIndex >= (prompts?.length || 0)) {
       finishGameMutation.mutate();
       return;
     }
@@ -107,18 +108,12 @@ export default function Game1Active() {
     setIsRecording(true);
     setPromptStartTime(Date.now());
     startListening();
-
-    // Auto-advance to next prompt after timer expires
-    const timer = session?.settings?.timer || 3;
-    setTimeout(() => {
-      if (promptStartTime) {
-        const responseTime = timer;
-        handleResponse('', responseTime, false);
-      }
-    }, timer * 1000);
   };
 
   const handleResponse = (responseText: string, responseTime: number, wasSpoken: boolean) => {
+    // Prevent duplicate responses
+    if (!promptStartTime) return;
+    
     const prompt = prompts[currentPromptIndex];
     
     const responseData = {
@@ -140,8 +135,11 @@ export default function Game1Active() {
 
     // Move to next prompt
     setTimeout(() => {
-      setCurrentPromptIndex(prev => prev + 1);
-      if (currentPromptIndex + 1 < (prompts?.length || 0)) {
+      const nextIndex = currentPromptIndex + 1;
+      const maxPrompts = session?.settings?.promptCount || 10;
+      
+      setCurrentPromptIndex(nextIndex);
+      if (nextIndex < maxPrompts && nextIndex < (prompts?.length || 0)) {
         startNewPrompt();
       } else {
         finishGameMutation.mutate();
@@ -160,8 +158,9 @@ export default function Game1Active() {
     );
   }
 
+  const maxPrompts = session?.settings?.promptCount || 10;
   const currentPrompt = prompts[currentPromptIndex];
-  const progress = ((currentPromptIndex + 1) / prompts.length) * 100;
+  const progress = ((currentPromptIndex + 1) / maxPrompts) * 100;
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -178,7 +177,7 @@ export default function Game1Active() {
               ></div>
             </div>
             <div className="text-sm font-medium text-gray-700" data-testid="text-counter">
-              {currentPromptIndex + 1} / {prompts.length}
+              {currentPromptIndex + 1} / {maxPrompts}
             </div>
           </div>
 

@@ -30,7 +30,7 @@ export function CountdownTimer({ duration, isActive, onComplete }: CountdownTime
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isActive, timeLeft, onComplete]);
+  }, [isActive, onComplete]);
 
   const seconds = Math.ceil(timeLeft / 1000);
   const progress = 1 - (timeLeft / duration);
