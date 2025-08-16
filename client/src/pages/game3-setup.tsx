@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -13,6 +14,7 @@ export default function Game3Setup() {
   const [selectedTopic, setSelectedTopic] = useState("");
   const [customTopic, setCustomTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
+  const [duration, setDuration] = useState([25]);
 
   const { data: topics } = useQuery({
     queryKey: ['/api/games/triple-step/topics'],
@@ -58,8 +60,8 @@ export default function Game3Setup() {
       settings: {
         topic: finalTopic,
         wordCount: difficulty === "easy" ? 5 : difficulty === "medium" ? 8 : 12,
-        duration: difficulty === "easy" ? 3 : difficulty === "medium" ? 4 : 5,
-        wordInterval: Math.random() * 20000 + 20000 // 20-40 seconds
+        duration: duration[0], // Duration in seconds
+        wordInterval: Math.random() * 5000 + 5000 // 5-10 seconds between words
       },
       userId: "demo-user-1"
     };
@@ -69,23 +71,26 @@ export default function Game3Setup() {
 
   const getDifficultyInfo = (level: string) => {
     const info = {
-      easy: { words: 5, duration: 3, color: "bg-green-100 text-green-800 border-green-300" },
-      medium: { words: 8, duration: 4, color: "bg-yellow-100 text-yellow-800 border-yellow-300" },
-      hard: { words: 12, duration: 5, color: "bg-red-100 text-red-800 border-red-300" }
+      easy: { words: 5, color: "bg-gradient-to-br from-green-50 to-green-100 text-green-800 border-green-300" },
+      medium: { words: 8, color: "bg-gradient-to-br from-yellow-50 to-yellow-100 text-yellow-800 border-yellow-300" },
+      hard: { words: 12, color: "bg-gradient-to-br from-red-50 to-red-100 text-red-800 border-red-300" }
     };
     return info[level as keyof typeof info];
   };
 
   return (
     <div className="max-w-2xl mx-auto">
-      <Card className="shadow-lg">
+      <Card className="shadow-2xl border-0 bg-gradient-to-br from-white to-gray-50">
         <CardContent className="p-8">
           <div className="text-center mb-8">
-            <div className="bg-accent bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i className="fas fa-puzzle-piece text-accent text-2xl"></i>
+            <div className="bg-gradient-to-br from-accent to-orange-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <i className="fas fa-brain text-white text-3xl"></i>
             </div>
-            <h2 className="text-2xl font-serif font-bold text-gray-900 mb-2">Triple Step</h2>
-            <p className="text-gray-600">Stay focused on your message while integrating random distractions</p>
+            <h2 className="text-3xl font-serif font-bold text-gray-900 mb-3">Triple Step</h2>
+            <p className="text-gray-600 text-lg">Master focus and integration under pressure with distraction challenges</p>
+            <div className="mt-4 px-6 py-2 bg-accent bg-opacity-10 rounded-full inline-block">
+              <span className="text-sm font-medium text-accent">🧠 Cognitive Resilience Training</span>
+            </div>
           </div>
 
           <div className="space-y-6">
@@ -132,23 +137,44 @@ export default function Game3Setup() {
               </div>
             </div>
 
+            {/* Duration Setting */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Challenge duration</label>
+              <div className="flex items-center space-x-4 mb-4">
+                <Slider
+                  value={duration}
+                  onValueChange={setDuration}
+                  min={20}
+                  max={30}
+                  step={5}
+                  className="flex-1"
+                  data-testid="slider-duration"
+                />
+                <span className="text-lg font-semibold text-accent min-w-[4rem]" data-testid="text-duration-value">
+                  {duration[0]}s
+                </span>
+              </div>
+            </div>
+
             {/* Difficulty Settings */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Distraction Level</label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 {["easy", "medium", "hard"].map((level) => {
                   const info = getDifficultyInfo(level);
+                  const emoji = level === "easy" ? "🌱" : level === "medium" ? "⚡" : "🔥";
                   return (
                     <button
                       key={level}
                       onClick={() => setDifficulty(level)}
-                      className={`${info.color} border rounded-lg p-3 text-center transition-all ${
-                        difficulty === level ? 'ring-2 ring-accent' : ''
+                      className={`${info.color} border rounded-lg p-4 text-center transition-all shadow-sm ${
+                        difficulty === level ? 'ring-2 ring-accent scale-105' : 'hover:scale-102'
                       }`}
                       data-testid={`button-difficulty-${level}`}
                     >
+                      <div className="text-2xl mb-2">{emoji}</div>
                       <div className="font-semibold capitalize">{level}</div>
-                      <div className="text-xs">{info.words} words / {info.duration} min</div>
+                      <div className="text-xs">{info.words} distraction words</div>
                     </button>
                   );
                 })}

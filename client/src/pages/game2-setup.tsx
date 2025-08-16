@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function Game2Setup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [duration, setDuration] = useState([3]);
+  const [duration, setDuration] = useState([25]);
   const [selectedTopic, setSelectedTopic] = useState("");
   const [customTopic, setCustomTopic] = useState("");
 
@@ -69,14 +69,17 @@ export default function Game2Setup() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <Card className="shadow-lg">
+      <Card className="shadow-2xl border-0 bg-gradient-to-br from-white to-gray-50">
         <CardContent className="p-8">
           <div className="text-center mb-8">
-            <div className="bg-secondary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i className="fas fa-sliders-h text-secondary text-2xl"></i>
+            <div className="bg-gradient-to-br from-secondary to-green-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <i className="fas fa-music text-white text-3xl"></i>
             </div>
-            <h2 className="text-2xl font-serif font-bold text-gray-900 mb-2">The Conductor</h2>
-            <p className="text-gray-600">Modulate your energy and tone based on the conductor's signals</p>
+            <h2 className="text-3xl font-serif font-bold text-gray-900 mb-3">The Conductor</h2>
+            <p className="text-gray-600 text-lg">Master energy modulation with dynamic speaking intensity training</p>
+            <div className="mt-4 px-6 py-2 bg-secondary bg-opacity-10 rounded-full inline-block">
+              <span className="text-sm font-medium text-secondary">⚡ Real-time Energy Control</span>
+            </div>
           </div>
 
           <div className="space-y-6">
@@ -129,14 +132,14 @@ export default function Game2Setup() {
                 <Slider
                   value={duration}
                   onValueChange={setDuration}
-                  min={2}
-                  max={5}
-                  step={1}
+                  min={20}
+                  max={30}
+                  step={5}
                   className="flex-1"
                   data-testid="slider-duration"
                 />
                 <span className="text-lg font-semibold text-secondary min-w-[4rem]" data-testid="text-duration-value">
-                  {duration[0]} min
+                  {duration[0]}s
                 </span>
               </div>
             </div>
@@ -144,17 +147,20 @@ export default function Game2Setup() {
             {/* Energy Level Preview */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-3">Energy levels you'll practice</label>
-              <div className="grid grid-cols-3 gap-3 text-xs">
-                <div className="text-center p-2 bg-blue-50 rounded">
-                  <div className="font-semibold text-blue-800">1-3</div>
+              <div className="grid grid-cols-3 gap-4 text-xs">
+                <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 shadow-sm">
+                  <div className="text-2xl mb-2">🧘</div>
+                  <div className="font-bold text-blue-800">1-3</div>
                   <div className="text-blue-600">Calm, Reflective</div>
                 </div>
-                <div className="text-center p-2 bg-green-50 rounded">
-                  <div className="font-semibold text-green-800">4-6</div>
+                <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 shadow-sm">
+                  <div className="text-2xl mb-2">💬</div>
+                  <div className="font-bold text-green-800">4-6</div>
                   <div className="text-green-600">Normal Conversation</div>
                 </div>
-                <div className="text-center p-2 bg-red-50 rounded">
-                  <div className="font-semibold text-red-800">7-9</div>
+                <div className="text-center p-4 bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 shadow-sm">
+                  <div className="text-2xl mb-2">🔥</div>
+                  <div className="font-bold text-red-800">7-9</div>
                   <div className="text-red-600">High Energy</div>
                 </div>
               </div>

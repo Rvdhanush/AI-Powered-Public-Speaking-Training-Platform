@@ -116,7 +116,7 @@ export default function Game3Active() {
   }, [transcript, currentWord]);
 
   const startGame = () => {
-    const duration = (session?.settings?.duration || 4) * 60; // Convert to seconds
+    const duration = session?.settings?.duration || 25; // Duration already in seconds
     setTimeLeft(duration);
     setIsRecording(true);
     startListening();
@@ -138,7 +138,7 @@ export default function Game3Active() {
   };
 
   const scheduleWordChanges = () => {
-    const intervalMs = Math.random() * 20000 + 20000; // 20-40 seconds
+    const intervalMs = session?.settings?.wordInterval || 7000; // 5-10 seconds from settings
     
     const scheduleNext = () => {
       if (currentWordIndex >= distractionWords.length - 1) {
@@ -149,10 +149,10 @@ export default function Game3Active() {
         const nextIndex = currentWordIndex + 1;
         setCurrentWordIndex(nextIndex);
         setCurrentWord(distractionWords[nextIndex].word);
-        setWordTimeLeft(10); // Reset word timer
+        setWordTimeLeft(8); // 8 seconds to integrate each word
 
         // Start word timer countdown
-        let wordTimer = 10;
+        let wordTimer = 8;
         const wordInterval = setInterval(() => {
           wordTimer--;
           setWordTimeLeft(wordTimer);
@@ -161,8 +161,6 @@ export default function Game3Active() {
             // Auto-advance to next word if not integrated
             if (nextIndex < distractionWords.length - 1) {
               scheduleNext();
-            } else {
-              finishGameMutation.mutate();
             }
           }
         }, 1000);
@@ -256,18 +254,21 @@ export default function Game3Active() {
           {/* Current Distraction Word */}
           <div className="mb-8">
             <div className="text-center mb-4">
-              <div className="text-sm text-gray-500 mb-2">Integrate this word:</div>
-              <div className="text-4xl font-bold text-accent bg-accent bg-opacity-10 px-6 py-4 rounded-lg inline-block" data-testid="text-current-word">
-                {currentWord.toUpperCase()}
+              <div className="text-sm text-gray-700 font-medium mb-3">🎯 Integrate this word now:</div>
+              <div className="relative">
+                <div className="text-5xl font-black text-white bg-gradient-to-br from-accent to-orange-600 px-8 py-6 rounded-2xl inline-block shadow-2xl border-4 border-white" data-testid="text-current-word">
+                  {currentWord.toUpperCase()}
+                </div>
+                <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full animate-pulse"></div>
               </div>
             </div>
             
             {/* Word Timer */}
             <div className="flex justify-center">
-              <div className="bg-gray-200 rounded-full h-1 w-32">
+              <div className="bg-gray-200 rounded-full h-2 w-40 shadow-inner">
                 <div 
-                  className="bg-accent h-1 rounded-full transition-all duration-1000" 
-                  style={{ width: `${(wordTimeLeft / 10) * 100}%` }}
+                  className="bg-gradient-to-r from-accent to-orange-600 h-2 rounded-full transition-all duration-1000 shadow-sm" 
+                  style={{ width: `${(wordTimeLeft / 8) * 100}%` }}
                   data-testid="word-timer-bar"
                 ></div>
               </div>
@@ -277,12 +278,16 @@ export default function Game3Active() {
           {/* Recently Used Words */}
           {wordsIntegrated.length > 0 && (
             <div className="mb-6">
-              <div className="text-sm text-gray-500 mb-2">Recently integrated:</div>
-              <div className="flex flex-wrap gap-2">
+              <div className="text-sm text-gray-700 font-medium mb-3">✅ Successfully Integrated:</div>
+              <div className="flex flex-wrap gap-3">
                 {wordsIntegrated.slice(-5).map((word, index) => (
-                  <Badge key={index} variant="secondary" className="bg-green-100 text-green-800" data-testid={`badge-integrated-${index}`}>
-                    {word}
-                  </Badge>
+                  <div 
+                    key={index} 
+                    className="px-4 py-2 bg-gradient-to-r from-green-100 to-green-200 border-2 border-green-400 rounded-full shadow-md"
+                    data-testid={`badge-integrated-${index}`}
+                  >
+                    <span className="text-green-900 font-bold text-lg">{word}</span>
+                  </div>
                 ))}
               </div>
             </div>

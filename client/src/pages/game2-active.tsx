@@ -116,7 +116,7 @@ export default function Game2Active() {
   }, [transcript]);
 
   const startGame = () => {
-    const duration = (session?.settings?.duration || 3) * 60; // Convert to seconds
+    const duration = session?.settings?.duration || 25; // Duration already in seconds
     setTimeLeft(duration);
     setIsRecording(true);
     startListening();

@@ -64,14 +64,17 @@ export default function Game1Setup() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <Card className="shadow-lg">
+      <Card className="shadow-2xl border-0 bg-gradient-to-br from-white to-gray-50">
         <CardContent className="p-8">
           <div className="text-center mb-8">
-            <div className="bg-primary bg-opacity-10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <i className="fas fa-bolt text-primary text-2xl"></i>
+            <div className="bg-gradient-to-br from-primary to-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <i className="fas fa-zap text-white text-3xl"></i>
             </div>
-            <h2 className="text-2xl font-serif font-bold text-gray-900 mb-2">Rapid Fire Analogies</h2>
-            <p className="text-gray-600">Complete each analogy instantly. Don't think—just speak!</p>
+            <h2 className="text-3xl font-serif font-bold text-gray-900 mb-3">Rapid Fire Analogies</h2>
+            <p className="text-gray-600 text-lg">Master instant response and confidence with lightning-fast analogy completion</p>
+            <div className="mt-4 px-6 py-2 bg-primary bg-opacity-10 rounded-full inline-block">
+              <span className="text-sm font-medium text-primary">⚡ Instant Response Training</span>
+            </div>
           </div>
 
           <div className="space-y-6">
