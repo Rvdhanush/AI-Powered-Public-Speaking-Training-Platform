@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, integer, real, boolean, timestamp, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+import { z } from "z";
 
+// For local development, we'll use a simplified schema that works with both databases
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -16,19 +17,19 @@ export const users = pgTable("users", {
 
 export const gameSessions = pgTable("game_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  gameType: varchar("game_type", { enum: ["rapid-fire", "conductor", "triple-step"] }).notNull(),
+  userId: varchar("user_id").notNull(), // Remove foreign key for compatibility
+  gameType: varchar("game_type").notNull(), // Remove enum for compatibility
   difficulty: varchar("difficulty").notNull(),
   settings: json("settings").$type<Record<string, any>>().notNull(),
   startedAt: timestamp("started_at").default(sql`now()`),
   completedAt: timestamp("completed_at"),
-  status: varchar("status", { enum: ["setup", "active", "completed", "abandoned"] }).default("setup"),
+  status: varchar("status").default("setup"), // Remove enum for compatibility
 });
 
 export const gameResults = pgTable("game_results", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  sessionId: varchar("session_id").references(() => gameSessions.id).notNull(),
-  gameType: varchar("game_type", { enum: ["rapid-fire", "conductor", "triple-step"] }).notNull(),
+  sessionId: varchar("session_id").notNull(), // Remove foreign key for compatibility
+  gameType: varchar("game_type").notNull(), // Remove enum for compatibility
   score: integer("score").notNull(),
   responseRate: real("response_rate"),
   averageResponseTime: real("average_response_time"),
@@ -43,7 +44,7 @@ export const gameResults = pgTable("game_results", {
 
 export const promptResponses = pgTable("prompt_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  sessionId: varchar("session_id").references(() => gameSessions.id).notNull(),
+  sessionId: varchar("session_id").notNull(), // Remove foreign key for compatibility
   promptIndex: integer("prompt_index").notNull(),
   promptText: text("prompt_text").notNull(),
   responseText: text("response_text"),
@@ -56,7 +57,7 @@ export const promptResponses = pgTable("prompt_responses", {
 
 export const distractionWords = pgTable("distraction_words", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  sessionId: varchar("session_id").references(() => gameSessions.id).notNull(),
+  sessionId: varchar("session_id").notNull(), // Remove foreign key for compatibility
   word: text("word").notNull(),
   wordIndex: integer("word_index").notNull(),
   wasIntegrated: boolean("was_integrated").default(false),

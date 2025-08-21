@@ -247,6 +247,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/sessions/:sessionId/distraction-words', async (req, res) => {
+    try {
+      const words = await storage.getSessionWords(req.params.sessionId);
+      res.json(words);
+    } catch (error) {
+      console.error('Distraction words fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch distraction words' });
+    }
+  });
+
   // Game analysis endpoints
   app.post('/api/analyze/game1', async (req, res) => {
     try {

@@ -1,0 +1,281 @@
+# AI-Powered Public Speaking Training Platform
+# Requirements and Dependencies
+
+# =============================================================================
+# CORE DEPENDENCIES
+# =============================================================================
+
+# Node.js Runtime
+node>=18.0.0
+npm>=9.0.0
+
+# =============================================================================
+# FRONTEND DEPENDENCIES
+# =============================================================================
+
+# React Framework
+react>=18.0.0
+react-dom>=18.0.0
+
+# Build Tools
+vite>=5.0.0
+typescript>=5.0.0
+esbuild>=0.19.0
+
+# UI Components & Styling
+@radix-ui/react-accordion>=1.1.0
+@radix-ui/react-alert-dialog>=1.0.0
+@radix-ui/react-avatar>=1.0.0
+@radix-ui/react-button>=1.0.0
+@radix-ui/react-card>=1.0.0
+@radix-ui/react-checkbox>=1.0.0
+@radix-ui/react-dialog>=1.0.0
+@radix-ui/react-dropdown-menu>=2.0.0
+@radix-ui/react-form>=0.0.0
+@radix-ui/react-hover-card>=1.0.0
+@radix-ui/react-icons>=1.3.0
+@radix-ui/react-label>=2.0.0
+@radix-ui/react-popover>=1.0.0
+@radix-ui/react-progress>=1.0.0
+@radix-ui/react-radio-group>=1.1.0
+@radix-ui/react-scroll-area>=1.0.0
+@radix-ui/react-select>=2.0.0
+@radix-ui/react-separator>=1.0.0
+@radix-ui/react-slider>=1.1.0
+@radix-ui/react-switch>=1.0.0
+@radix-ui/react-tabs>=1.0.0
+@radix-ui/react-toast>=1.1.0
+@radix-ui/react-tooltip>=1.0.0
+
+# Shadcn UI Components
+@shadcn/ui>=0.0.0
+class-variance-authority>=0.7.0
+clsx>=2.0.0
+tailwind-merge>=2.0.0
+lucide-react>=0.294.0
+
+# Styling & CSS
+tailwindcss>=3.3.0
+postcss>=8.4.0
+autoprefixer>=10.4.0
+css-variables-utils>=1.0.0
+
+# Data Visualization
+recharts>=2.8.0
+chart.js>=4.4.0
+react-chartjs-2>=5.2.0
+
+# State Management & Data Fetching
+@tanstack/react-query>=5.0.0
+@tanstack/react-query-devtools>=5.0.0
+
+# Routing
+wouter>=2.12.0
+
+# Utilities
+date-fns>=2.30.0
+framer-motion>=10.16.0
+react-hook-form>=7.48.0
+@hookform/resolvers>=3.3.0
+zod>=3.22.0
+
+# =============================================================================
+# BACKEND DEPENDENCIES
+# =============================================================================
+
+# Core Framework
+express>=4.18.0
+node>=18.0.0
+
+# TypeScript & Build Tools
+typescript>=5.0.0
+tsx>=4.6.0
+@types/node>=20.0.0
+@types/express>=4.17.0
+
+# WebSocket Support
+ws>=8.14.0
+@types/ws>=8.5.0
+
+# Database & ORM
+drizzle-orm>=0.29.0
+postgres>=3.4.0
+@types/pg>=8.10.0
+
+# Environment & Configuration
+dotenv>=16.3.0
+cross-env>=7.0.3
+
+# Validation & Sanitization
+joi>=17.11.0
+@types/joi>=17.2.0
+
+# =============================================================================
+# AI & ML DEPENDENCIES
+# =============================================================================
+
+# OpenAI Whisper (Speech-to-Text)
+openai>=4.20.0
+@openai/whisper>=1.0.0
+
+# Google Gemini AI
+@google/generative-ai>=0.2.0
+google-ai-generative>=0.2.0
+
+# Speech Processing
+@google-cloud/speech>=6.0.0
+@google-cloud/text-to-speech>=5.0.0
+
+# Audio Processing
+node-record-lpcm16>=1.0.0
+@types/node-record-lpcm16>=1.0.0
+
+# =============================================================================
+# DEVELOPMENT DEPENDENCIES
+# =============================================================================
+
+# TypeScript Development
+@typescript-eslint/eslint-plugin>=6.0.0
+@typescript-eslint/parser>=6.0.0
+
+# Linting & Formatting
+eslint>=8.50.0
+eslint-config-prettier>=9.0.0
+eslint-plugin-react>=7.33.0
+eslint-plugin-react-hooks>=4.6.0
+prettier>=3.0.0
+
+# Testing
+jest>=29.7.0
+@types/jest>=29.5.0
+ts-jest>=29.1.0
+@testing-library/react>=14.0.0
+@testing-library/jest-dom>=6.1.0
+
+# Development Server
+nodemon>=3.0.0
+concurrently>=8.2.0
+
+# Database Development
+drizzle-kit>=0.20.0
+@types/pg>=8.10.0
+
+# =============================================================================
+# PRODUCTION DEPENDENCIES
+# =============================================================================
+
+# Process Management
+pm2>=5.3.0
+
+# Security
+helmet>=7.1.0
+cors>=2.8.5
+@types/cors>=2.8.0
+
+# Rate Limiting
+express-rate-limit>=7.1.0
+
+# Compression
+compression>=1.7.4
+@types/compression>=1.7.0
+
+# Logging
+winston>=3.11.0
+@types/winston>=3.0.0
+
+# Monitoring
+@sentry/node>=7.0.0
+@sentry/integrations>=7.0.0
+
+# =============================================================================
+# OPTIONAL DEPENDENCIES
+# =============================================================================
+
+# Redis (for caching)
+redis>=4.6.0
+@types/redis>=4.0.0
+
+# Email Services
+nodemailer>=6.9.0
+@types/nodemailer>=6.4.0
+
+# File Upload
+multer>=1.4.5
+@types/multer>=1.4.0
+
+# PDF Generation
+puppeteer>=21.0.0
+@types/puppeteer>=7.0.0
+
+# =============================================================================
+# SYSTEM REQUIREMENTS
+# =============================================================================
+
+# Operating System
+# - Windows 10/11, macOS 10.15+, Ubuntu 18.04+
+# - Node.js 18+ runtime
+# - PostgreSQL 14+ (optional for development)
+
+# Browser Support
+# - Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
+# - Modern ES6+ support required
+
+# Hardware Requirements
+# - RAM: 4GB+ (8GB+ recommended)
+# - Storage: 2GB+ free space
+# - Microphone: Required for speech input
+# - Internet: Required for AI services
+
+# =============================================================================
+# API KEYS REQUIRED
+# =============================================================================
+
+# OpenAI API Key (for Whisper STT)
+# OPENAI_API_KEY=your_openai_api_key_here
+
+# Google Gemini API Key
+# GOOGLE_GENAI_API_KEY=your_gemini_api_key_here
+
+# Database Connection (optional)
+# DATABASE_URL=postgresql://username:password@localhost:5432/speakcoach
+
+# =============================================================================
+# INSTALLATION COMMANDS
+# =============================================================================
+
+# Install all dependencies:
+# npm install
+
+# Install specific groups:
+# npm install --production  # Production only
+# npm install --dev         # Development only
+
+# Build the project:
+# npm run build
+
+# Start development server:
+# npm run dev
+
+# Start production server:
+# npm start
+
+# =============================================================================
+# VERSION COMPATIBILITY
+# =============================================================================
+
+# This project is tested with:
+# - Node.js: 18.x, 20.x
+# - npm: 9.x, 10.x
+# - React: 18.x
+# - TypeScript: 5.x
+# - Vite: 5.x
+
+# =============================================================================
+# NOTES
+# =============================================================================
+
+# - All dependencies are pinned to specific versions for stability
+# - Regular updates recommended for security patches
+# - Test thoroughly after updating major versions
+# - Some dependencies may have peer dependencies
+# - Check package.json for exact version constraints

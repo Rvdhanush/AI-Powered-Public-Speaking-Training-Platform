@@ -14,6 +14,7 @@ import Game2Feedback from "@/pages/game2-feedback";
 import Game3Setup from "@/pages/game3-setup";
 import Game3Active from "@/pages/game3-active";
 import Game3Feedback from "@/pages/game3-feedback";
+import AnalyticsDashboard from "@/pages/analytics-dashboard";
 
 function Router() {
   return (
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/game3/setup" component={Game3Setup} />
       <Route path="/game3/active/:sessionId" component={Game3Active} />
       <Route path="/game3/feedback/:sessionId" component={Game3Feedback} />
+      <Route path="/analytics" component={AnalyticsDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -52,6 +54,14 @@ function App() {
                   </div>
                 </div>
                 <div className="flex items-center space-x-6">
+                  <nav className="flex space-x-4">
+                    <a href="/" className="text-sm font-medium text-gray-700 hover:text-primary transition-colors">
+                      Dashboard
+                    </a>
+                    <a href="/analytics" className="text-sm font-medium text-gray-700 hover:text-primary transition-colors">
+                      📊 Analytics
+                    </a>
+                  </nav>
                   <div className="text-right">
                     <div className="text-sm font-bold text-gray-900">Elite Speaker</div>
                     <div className="text-xs text-gray-500">Level 3 • 1,247 XP</div>
